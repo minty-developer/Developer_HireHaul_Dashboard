@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 from app import create_app
 from app.config import load_config
 from app.logging_config import JsonFormatter
+from tests.helpers import create_test_database
 
 ORIGIN = "https://minty-developer.github.io"
 
@@ -23,7 +24,7 @@ class CorsTest(unittest.TestCase):
                 self.app = create_app({
                     "TESTING": True,
                     "APP_ENV": "testing",
-                    "DATABASE_PATH": str(Path(self.temp.name) / "test.db"),
+                    "DATABASE_URL": create_test_database(self),
                 })
         self.startup_logs = logs.records
         self.client = TestClient(self.app)

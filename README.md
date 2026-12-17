@@ -2,7 +2,7 @@
 
 국내 IT 기업 기술 블로그의 RSS/Atom 피드를 주기적으로 수집하고 검색·구독할 수 있게 제공하는 서비스입니다.
 
-백엔드는 FastAPI + SQLite로 구현되어 있으며 자세한 API·운영 방법은 [BE/README.md](BE/README.md)를 참고하세요.
+백엔드는 FastAPI + PostgreSQL로 구현되어 있으며 자세한 API·운영 방법은 [BE/README.md](BE/README.md)를 참고하세요.
 
 ## 목표 기능
 

@@ -5,6 +5,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from app import create_app
+from tests.helpers import create_test_database
 
 
 class SubscriptionApiTest(unittest.TestCase):
@@ -13,7 +14,7 @@ class SubscriptionApiTest(unittest.TestCase):
         self.app = create_app({
             "TESTING": True,
             "APP_ENV": "testing",
-            "DATABASE_PATH": str(Path(self.temp.name) / "test.db"),
+            "DATABASE_URL": create_test_database(self),
             "ADMIN_API_KEY": "test-admin-key",
             "AUTH_TOKEN_TTL_SECONDS": 3600,
             "CORS_ORIGINS": "http://localhost:3000",

@@ -6,28 +6,28 @@ from fastapi.testclient import TestClient
 
 from app import create_app
 from app.db import upsert_blog
-from tests.helpers import insert_articles
+from tests.helpers import create_test_database, insert_articles
 
 
 class PublicApiTest(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
-        self.database_path = str(Path(self.temp.name) / "test.db")
+        self.database_url = create_test_database(self)
         self.app = create_app({
             "TESTING": True,
             "APP_ENV": "testing",
-            "DATABASE_PATH": self.database_path,
+            "DATABASE_URL": self.database_url,
             "ADMIN_API_KEY": "test-admin-key",
             "CORS_ORIGINS": "http://localhost:3000",
         })
         self.client = TestClient(self.app)
-        self.blog_id = upsert_blog(self.database_path, {
+        self.blog_id = upsert_blog(self.database_url, {
             "name": "Example Tech",
             "company": "Example",
             "feed_url": "https://example.com/feed.xml",
             "site_url": "https://example.com/tech",
         })
-        insert_articles(self.database_path, [
+        insert_articles(self.database_url, [
             {
                 "blog_id": self.blog_id,
                 "entry_key": "python-article",

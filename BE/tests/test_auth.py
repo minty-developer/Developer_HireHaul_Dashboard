@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from app import create_app
 from app.db import connect
+from tests.helpers import create_test_database
 
 
 class AuthApiTest(unittest.TestCase):
@@ -16,7 +17,7 @@ class AuthApiTest(unittest.TestCase):
         self.app = create_app({
             "TESTING": True,
             "APP_ENV": "testing",
-            "DATABASE_PATH": str(Path(self.temp.name) / "test.db"),
+            "DATABASE_URL": create_test_database(self),
             "ADMIN_API_KEY": "test-admin-key",
             "AUTH_TOKEN_TTL_SECONDS": 3600,
             "AUTH_LOGIN_MAX_ATTEMPTS": 2,
@@ -51,7 +52,7 @@ class AuthApiTest(unittest.TestCase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.json()["user"]["email"], "user@example.com")
         self.assertNotIn("password_hash", response.json()["user"])
-        with connect(self.app.state.config["DATABASE_PATH"]) as db:
+        with connect(self.app.state.config["DATABASE_URL"]) as db:
             saved = db.execute("SELECT * FROM users").fetchone()
         self.assertNotEqual(saved["password_hash"], "password123")
 
@@ -73,15 +74,15 @@ class AuthApiTest(unittest.TestCase):
                 response = self.client.post("/api/auth/register", json=body)
                 self.assertEqual(response.status_code, 400)
         self.assertEqual(self.client.post("/api/auth/register", json={}).status_code, 400)
-        with connect(self.app.state.config["DATABASE_PATH"]) as db:
-            self.assertEqual(db.execute("SELECT COUNT(*) FROM users").fetchone()[0], 0)
+        with connect(self.app.state.config["DATABASE_URL"]) as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) AS n FROM users").fetchone()["n"], 0)
 
     def test_rejects_blank_or_null_email_without_creating_users(self):
         for email in ("", "   ", "\t\r\n", "\u3000", None):
             with self.subTest(email=email):
                 self.assertEqual(self.register(email=email).status_code, 400)
-        with connect(self.app.state.config["DATABASE_PATH"]) as db:
-            self.assertEqual(db.execute("SELECT COUNT(*) FROM users").fetchone()[0], 0)
+        with connect(self.app.state.config["DATABASE_URL"]) as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) AS n FROM users").fetchone()["n"], 0)
 
     def test_login_me_and_logout(self):
         self.register()
@@ -121,7 +122,7 @@ class AuthApiTest(unittest.TestCase):
     def test_database_stores_only_token_hash(self):
         self.register()
         token = self.login().json()["token"]
-        with connect(self.app.state.config["DATABASE_PATH"]) as db:
+        with connect(self.app.state.config["DATABASE_URL"]) as db:
             saved = db.execute("SELECT token_hash FROM auth_tokens").fetchone()
         self.assertNotEqual(saved["token_hash"], token)
         self.assertEqual(len(saved["token_hash"]), 64)
@@ -174,9 +175,9 @@ class AuthApiTest(unittest.TestCase):
             "DELETE", "/api/auth/me", headers=headers, json={"password": "password123"}
         )
         self.assertEqual(deleted.status_code, 204)
-        with connect(self.app.state.config["DATABASE_PATH"]) as db:
-            self.assertEqual(db.execute("SELECT COUNT(*) FROM users").fetchone()[0], 0)
-            self.assertEqual(db.execute("SELECT COUNT(*) FROM subscriptions").fetchone()[0], 0)
+        with connect(self.app.state.config["DATABASE_URL"]) as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) AS n FROM users").fetchone()["n"], 0)
+            self.assertEqual(db.execute("SELECT COUNT(*) AS n FROM subscriptions").fetchone()["n"], 0)
 
     @patch("app.routes.auth.send_email")
     def test_reports_mail_unavailable_without_mail_settings(self, send_email_mock):

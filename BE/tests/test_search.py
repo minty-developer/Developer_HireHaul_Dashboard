@@ -1,5 +1,3 @@
-import hashlib
-import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -7,9 +5,9 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from app import create_app
-from app.db import MIGRATIONS, connect, upsert_blog
+from app.db import connect, upsert_blog
 from app.security import hash_password, verify_password
-from tests.helpers import insert_articles
+from tests.helpers import create_test_database, insert_articles
 
 
 def article(blog_id, key, title, summary="", content="", published="2026-10-01"):
@@ -28,23 +26,23 @@ def article(blog_id, key, title, summary="", content="", published="2026-10-01")
 class ArticleSearchTest(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
-        self.database_path = str(Path(self.temp.name) / "test.db")
+        self.database_url = create_test_database(self)
         self.app = create_app({
             "TESTING": True,
             "APP_ENV": "testing",
-            "DATABASE_PATH": self.database_path,
+            "DATABASE_URL": self.database_url,
             "ADMIN_API_KEY": "test-admin-key",
         })
         self.client = TestClient(self.app)
-        self.kakao = upsert_blog(self.database_path, {
+        self.kakao = upsert_blog(self.database_url, {
             "name": "Kakao Tech", "company": "카카오",
             "feed_url": "https://kakao.example/feed", "site_url": "https://kakao.example",
         })
-        self.naver = upsert_blog(self.database_path, {
+        self.naver = upsert_blog(self.database_url, {
             "name": "NAVER D2", "company": "네이버",
             "feed_url": "https://naver.example/feed", "site_url": "https://naver.example",
         })
-        insert_articles(self.database_path, [
+        insert_articles(self.database_url, [
             article(self.kakao, "k1", "쿠버네티스 운영 가이드", "클러스터 모니터링", published="2026-10-03"),
             article(self.kakao, "k2", "Kafka 이벤트 처리", "쿠버네티스 위에서 Kafka 운영", published="2026-10-04"),
             article(self.naver, "n1", "검색 엔진 개선기", "형태소 분석과 색인", published="2026-10-02"),
@@ -100,20 +98,20 @@ class ArticleSearchTest(unittest.TestCase):
         )
 
     def test_index_follows_updates_and_deletes(self):
-        with connect(self.database_path) as db:
+        with connect(self.database_url) as db:
             db.execute(
-                "UPDATE articles SET title = ?, summary = ? WHERE entry_key = 'k1'",
+                "UPDATE articles SET title = %s, summary = %s WHERE entry_key = 'k1'",
                 ("서비스 메시 도입기", "Istio 적용"),
             )
         self.assertEqual(self.search("q=서비스 메시"), ["서비스 메시 도입기"])
         self.assertEqual(self.search("q=쿠버네티스"), ["Kafka 이벤트 처리"])
-        with connect(self.database_path) as db:
+        with connect(self.database_url) as db:
             db.execute("DELETE FROM articles WHERE entry_key = 'k2'")
         self.assertEqual(self.search("q=Kafka"), [])
 
     def test_inactive_blog_is_excluded(self):
-        with connect(self.database_path) as db:
-            db.execute("UPDATE blogs SET active = 0 WHERE id = ?", (self.naver,))
+        with connect(self.database_url) as db:
+            db.execute("UPDATE blogs SET active = 0 WHERE id = %s", (self.naver,))
         self.assertEqual(self.search("q=검색"), [])
 
     def test_validation_errors_are_readable(self):
@@ -123,47 +121,6 @@ class ArticleSearchTest(unittest.TestCase):
             response.json(),
             {"ok": False, "error": "limit은 1~100, offset은 0 이상의 정수여야 합니다."},
         )
-
-
-class MigrationCompatibilityTest(unittest.TestCase):
-    def test_existing_articles_are_indexed_when_upgrading(self):
-        with tempfile.TemporaryDirectory() as temp:
-            path = str(Path(temp) / "old.db")
-            # 8번(전문 검색) 이전 마이그레이션까지 적용된 기존 Flask 시절 DB를 만든다.
-            with sqlite3.connect(path) as db:
-                db.execute(
-                    "CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY,"
-                    " name TEXT NOT NULL, applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
-                )
-                for version, name, sql in [m for m in MIGRATIONS if m[0] < 8]:
-                    db.executescript(sql)
-                    db.execute("INSERT INTO schema_migrations (version, name) VALUES (?, ?)",
-                               (version, name))
-                db.execute(
-                    "INSERT INTO blogs (name, company, feed_url, site_url)"
-                    " VALUES ('B', 'C', 'https://e.com/f', 'https://e.com')"
-                )
-                db.execute(
-                    "INSERT INTO articles (blog_id, entry_key, title, url, fetched_at)"
-                    " VALUES (1, 'old', '기존 게시글 데이터베이스', 'https://e.com/1', 'now')"
-                )
-                db.execute(
-                    "INSERT INTO users (email, password_hash, display_name) VALUES (?, ?, ?)",
-                    ("old@example.com", "scrypt:32768:8:1$abcdEFGH12345678$"
-                     + hashlib.scrypt(b"password123", salt=b"abcdEFGH12345678",
-                                      n=32768, r=8, p=1, maxmem=132 * 32768 * 8).hex(),
-                     "old"),
-                )
-            db.close()
-
-            client = TestClient(create_app({"TESTING": True, "DATABASE_PATH": path}))
-            found = client.get("/api/articles?q=데이터베이스").json()
-            self.assertEqual(found["total"], 1)
-            login = client.post("/api/auth/login", json={
-                "email": "old@example.com", "password": "password123",
-            })
-            self.assertEqual(login.status_code, 200)
-            client.close()
 
 
 class PasswordHashTest(unittest.TestCase):
@@ -179,7 +136,7 @@ class ApiDocsTest(unittest.TestCase):
     def test_swagger_ui_and_security_schemes(self):
         with tempfile.TemporaryDirectory() as temp:
             client = TestClient(create_app({
-                "TESTING": True, "DATABASE_PATH": str(Path(temp) / "t.db"),
+                "TESTING": True, "DATABASE_URL": create_test_database(self),
             }))
             self.assertEqual(client.get("/api/docs").status_code, 200)
             spec = client.get("/api/openapi.json").json()
@@ -190,7 +147,7 @@ class ApiDocsTest(unittest.TestCase):
     def test_spec_matches_real_error_and_response_shapes(self):
         with tempfile.TemporaryDirectory() as temp:
             client = TestClient(create_app({
-                "TESTING": True, "DATABASE_PATH": str(Path(temp) / "t.db"),
+                "TESTING": True, "DATABASE_URL": create_test_database(self),
             }))
             spec = client.get("/api/openapi.json").json()
             client.close()

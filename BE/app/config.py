@@ -1,12 +1,11 @@
 from __future__ import annotations
 
 import os
-from pathlib import Path
 from urllib.parse import urlsplit
 
-ROOT = Path(__file__).resolve().parent.parent
 
 INSECURE_SECRETS = {"", "dev-only-change-me", "change-me"}
+LOCAL_DATABASE_URL = "postgresql://techblog:techblog@localhost:5432/techblog"
 
 
 def _bool(name: str, default: str) -> bool:
@@ -23,14 +22,13 @@ def load_config(overrides: dict | None = None) -> dict:
         "TESTING": False,
         "APP_ENV": os.getenv("APP_ENV", "development").lower(),
         "SECRET_KEY": os.getenv("SECRET_KEY", "dev-only-change-me"),
-        "DATABASE_PATH": os.getenv("DATABASE_PATH", str(ROOT / "data" / "tech_blog.db")),
+        # 기본값은 BE/compose.yaml의 로컬 PostgreSQL이다. 운영에서는 Neon 접속 주소를 넣는다.
+        "DATABASE_URL": os.getenv("DATABASE_URL", LOCAL_DATABASE_URL),
         "ADMIN_API_KEY": os.getenv("ADMIN_API_KEY", ""),
         "AUTH_TOKEN_TTL_SECONDS": _int("AUTH_TOKEN_TTL_SECONDS", "604800"),
         "AUTH_LOGIN_MAX_ATTEMPTS": _int("AUTH_LOGIN_MAX_ATTEMPTS", "5"),
         "AUTH_LOGIN_WINDOW_SECONDS": _int("AUTH_LOGIN_WINDOW_SECONDS", "300"),
         "MAX_CONTENT_LENGTH": _int("MAX_CONTENT_LENGTH", "1048576"),
-        "BACKUP_DIRECTORY": os.getenv("BACKUP_DIRECTORY", str(ROOT / "data" / "backups")),
-        "BACKUP_RETENTION_DAYS": _int("BACKUP_RETENTION_DAYS", "14"),
         "LOG_LEVEL": os.getenv("LOG_LEVEL", "INFO").upper(),
         "REQUIRE_EMAIL_VERIFICATION": _bool("REQUIRE_EMAIL_VERIFICATION", "false"),
         "EMAIL_VERIFICATION_TTL_SECONDS": _int("EMAIL_VERIFICATION_TTL_SECONDS", "86400"),
@@ -57,6 +55,8 @@ def _validate(config: dict) -> None:
         return
     if config["SECRET_KEY"] in INSECURE_SECRETS:
         raise RuntimeError("Production requires a secure SECRET_KEY.")
+    if config["DATABASE_URL"] == LOCAL_DATABASE_URL:
+        raise RuntimeError("Production requires DATABASE_URL.")
     if not config["ADMIN_API_KEY"]:
         raise RuntimeError("Production requires ADMIN_API_KEY.")
     if not config["CORS_ORIGINS"]:

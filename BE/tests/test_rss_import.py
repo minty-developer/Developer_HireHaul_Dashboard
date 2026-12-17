@@ -10,6 +10,7 @@ from app import create_app
 from app.cli import cli
 from app.db import connect
 from app.rss_import import normalize_date
+from tests.helpers import create_test_database
 
 BLOGS = [
     {"name": "NAVER D2", "rss_url": "https://d2.naver.com/d2.atom", "category": "개발 전반", "enabled": True},
@@ -33,9 +34,9 @@ class RssImportTest(unittest.TestCase):
         self.app = create_app({
             "TESTING": True,
             "APP_ENV": "testing",
-            "DATABASE_PATH": str(self.dir / "test.db"),
+            "DATABASE_URL": create_test_database(self),
         })
-        self.database_path = self.app.state.config["DATABASE_PATH"]
+        self.database_url = self.app.state.config["DATABASE_URL"]
         self.blogs_path = self.write("blogs.json", BLOGS, bom=True)  # 3번 파일은 BOM이 붙어 있다.
         self.posts_path = self.write("posts.json", POSTS)
 
@@ -60,7 +61,7 @@ class RssImportTest(unittest.TestCase):
         self.assertIn("블로그 3개, 새 글 2개, 이미 있던 글 0개", result.output)
         self.assertIn("건너뛴 글: 1개", result.output)
         self.assertIn("Unknown Blog", result.output)
-        with connect(self.database_path) as db:
+        with connect(self.database_url) as db:
             blogs = {row["name"]: dict(row) for row in db.execute("SELECT * FROM blogs")}
             article = db.execute(
                 "SELECT * FROM articles WHERE entry_key = 'https://react.dev/blog/compiler'"
@@ -78,9 +79,9 @@ class RssImportTest(unittest.TestCase):
         result = self.run_import(self.blogs_path, self.write("posts2.json", posts))
 
         self.assertIn("새 글 0개, 이미 있던 글 1개", result.output)
-        with connect(self.database_path) as db:
-            count = db.execute("SELECT COUNT(*) FROM articles").fetchone()[0]
-            row = db.execute("SELECT title, summary FROM articles WHERE entry_key = ?",
+        with connect(self.database_url) as db:
+            count = db.execute("SELECT COUNT(*) AS n FROM articles").fetchone()["n"]
+            row = db.execute("SELECT title, summary FROM articles WHERE entry_key = %s",
                              (POSTS[0]["link"],)).fetchone()
         self.assertEqual(count, 2)
         self.assertEqual((row["title"], row["summary"]), ("제목 수정됨", "Kata Containers 도입기"))

@@ -1,11 +1,9 @@
 from __future__ import annotations
 
-import sqlite3
-
 from fastapi import APIRouter, Response
 
-from ..db import connect
-from ..deps import CurrentUser, DatabasePath
+from ..db import IntegrityError, connect
+from ..deps import CurrentUser, DatabaseUrl
 from ..errors import ApiError
 from ..schemas import (
     SubscriptionCreateRequest,
@@ -20,13 +18,13 @@ COLUMNS = "id, keyword, discord_webhook_url, active, created_at, updated_at"
 
 
 @router.get("", response_model=SubscriptionListResponse, summary="내 키워드 구독 목록")
-def list_subscriptions(user: CurrentUser, database_path: DatabasePath):
-    with connect(database_path) as db:
+def list_subscriptions(user: CurrentUser, database_url: DatabaseUrl):
+    with connect(database_url) as db:
         rows = db.execute(
             f"""
             SELECT {COLUMNS} FROM subscriptions
-            WHERE user_id = ?
-            ORDER BY keyword COLLATE NOCASE, id
+            WHERE user_id = %s
+            ORDER BY lower(keyword), id
             """,
             (user["id"],),
         ).fetchall()
@@ -35,18 +33,16 @@ def list_subscriptions(user: CurrentUser, database_path: DatabasePath):
 
 @router.post("", status_code=201, response_model=SubscriptionResponse, summary="키워드 구독 추가")
 def create_subscription(
-    body: SubscriptionCreateRequest, user: CurrentUser, database_path: DatabasePath
+    body: SubscriptionCreateRequest, user: CurrentUser, database_url: DatabaseUrl
 ):
     try:
-        with connect(database_path) as db:
-            cursor = db.execute(
-                "INSERT INTO subscriptions (user_id, keyword, discord_webhook_url) VALUES (?, ?, ?)",
-                (user["id"], body.keyword, body.discord_webhook_url),
-            )
+        with connect(database_url) as db:
             row = db.execute(
-                f"SELECT {COLUMNS} FROM subscriptions WHERE id = ?", (cursor.lastrowid,)
+                "INSERT INTO subscriptions (user_id, keyword, discord_webhook_url)"
+                f" VALUES (%s, %s, %s) RETURNING {COLUMNS}",
+                (user["id"], body.keyword, body.discord_webhook_url),
             ).fetchone()
-    except sqlite3.IntegrityError:
+    except IntegrityError:
         raise ApiError(409, "이미 구독 중인 키워드입니다.") from None
     return {"subscription": dict(row)}
 
@@ -61,7 +57,7 @@ def update_subscription(
     subscription_id: int,
     body: SubscriptionUpdateRequest,
     user: CurrentUser,
-    database_path: DatabasePath,
+    database_url: DatabaseUrl,
 ):
     provided = body.model_fields_set
     if not provided & {"discord_webhook_url", "active"}:
@@ -69,36 +65,36 @@ def update_subscription(
 
     updates, values = [], []
     if "discord_webhook_url" in provided:
-        updates.append("discord_webhook_url = ?")
+        updates.append("discord_webhook_url = %s")
         values.append(body.discord_webhook_url)
     if "active" in provided:
         if body.active is None:
             raise ApiError(400, "active는 boolean이어야 합니다.")
-        updates.append("active = ?")
+        updates.append("active = %s")
         values.append(int(body.active))
 
-    with connect(database_path) as db:
+    with connect(database_url) as db:
         cursor = db.execute(
             f"""
             UPDATE subscriptions
-            SET {', '.join(updates)}, updated_at = CURRENT_TIMESTAMP
-            WHERE id = ? AND user_id = ?
+            SET {', '.join(updates)}, updated_at = utc_now_text()
+            WHERE id = %s AND user_id = %s
             """,
             (*values, subscription_id, user["id"]),
         )
         if cursor.rowcount == 0:
             raise ApiError(404, "구독을 찾을 수 없습니다.")
         row = db.execute(
-            f"SELECT {COLUMNS} FROM subscriptions WHERE id = ?", (subscription_id,)
+            f"SELECT {COLUMNS} FROM subscriptions WHERE id = %s", (subscription_id,)
         ).fetchone()
     return {"subscription": dict(row)}
 
 
 @router.delete("/{subscription_id}", status_code=204, summary="키워드 구독 삭제")
-def delete_subscription(subscription_id: int, user: CurrentUser, database_path: DatabasePath):
-    with connect(database_path) as db:
+def delete_subscription(subscription_id: int, user: CurrentUser, database_url: DatabaseUrl):
+    with connect(database_url) as db:
         cursor = db.execute(
-            "DELETE FROM subscriptions WHERE id = ? AND user_id = ?",
+            "DELETE FROM subscriptions WHERE id = %s AND user_id = %s",
             (subscription_id, user["id"]),
         )
     if cursor.rowcount == 0:

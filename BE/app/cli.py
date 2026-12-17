@@ -2,14 +2,12 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from pathlib import Path
 
 import click
 
 from .config import load_config
 from .db import connect, init_db
 from .logging_config import configure_logging
-from .maintenance import backup_database, prune_backups, restore_database
 from .rss_import import RssImportError, import_rss_files
 
 
@@ -20,8 +18,7 @@ def cli(ctx: click.Context) -> None:
     # 테스트에서는 obj로 설정을 넘긴다. 그 외에는 환경변수에서 읽고 DB를 준비한다.
     if not ctx.obj:
         config = load_config()
-        Path(config["DATABASE_PATH"]).parent.mkdir(parents=True, exist_ok=True)
-        init_db(config["DATABASE_PATH"])
+        init_db(config["DATABASE_URL"])
         configure_logging(config)
         ctx.obj = config
 
@@ -36,7 +33,7 @@ pass_config = click.make_pass_decorator(dict)
 def import_rss_command(config: dict, blogs_json: str, posts_json: str) -> None:
     """RSS 수집기가 만든 blogs.json·posts.json을 DB에 넣는다. 여러 번 실행해도 안전하다."""
     try:
-        result = import_rss_files(config["DATABASE_PATH"], blogs_json, posts_json)
+        result = import_rss_files(config["DATABASE_URL"], blogs_json, posts_json)
     except RssImportError as error:
         raise click.ClickException(str(error)) from None
     click.echo(
@@ -54,10 +51,10 @@ def import_rss_command(config: dict, blogs_json: str, posts_json: str) -> None:
 def prune_auth_tokens_command(config: dict) -> None:
     """만료된 인증 토큰을 삭제한다."""
     now = datetime.now(timezone.utc).isoformat()
-    with connect(config["DATABASE_PATH"]) as db:
-        cursor = db.execute("DELETE FROM auth_tokens WHERE expires_at <= ?", (now,))
+    with connect(config["DATABASE_URL"]) as db:
+        cursor = db.execute("DELETE FROM auth_tokens WHERE expires_at <= %s", (now,))
         action_cursor = db.execute(
-            "DELETE FROM auth_action_tokens WHERE expires_at <= ? OR used_at IS NOT NULL",
+            "DELETE FROM auth_action_tokens WHERE expires_at <= %s OR used_at IS NOT NULL",
             (now,),
         )
     click.echo(
@@ -71,30 +68,11 @@ def prune_auth_tokens_command(config: dict) -> None:
 def prune_login_attempts_command(config: dict) -> None:
     """오래된 로그인 제한 기록을 삭제한다."""
     cutoff = int(datetime.now(timezone.utc).timestamp()) - config["AUTH_LOGIN_WINDOW_SECONDS"]
-    with connect(config["DATABASE_PATH"]) as db:
+    with connect(config["DATABASE_URL"]) as db:
         cursor = db.execute(
-            "DELETE FROM login_attempts WHERE window_started_at <= ?", (cutoff,)
+            "DELETE FROM login_attempts WHERE window_started_at <= %s", (cutoff,)
         )
     click.echo(f"오래된 로그인 시도 기록 {cursor.rowcount}개를 삭제했습니다.")
-
-
-@cli.command("backup-db")
-@pass_config
-def backup_db_command(config: dict) -> None:
-    path = backup_database(config["DATABASE_PATH"], config["BACKUP_DIRECTORY"])
-    removed = prune_backups(config["BACKUP_DIRECTORY"], config["BACKUP_RETENTION_DAYS"])
-    click.echo(f"백업을 생성했습니다: {path} (오래된 백업 {removed}개 삭제)")
-
-
-@cli.command("restore-db")
-@click.argument("backup_path", type=click.Path(exists=True, dir_okay=False))
-@click.option("--yes", is_flag=True, help="복원을 확인합니다.")
-@pass_config
-def restore_db_command(config: dict, backup_path: str, yes: bool) -> None:
-    if not yes:
-        raise click.ClickException("복원하려면 --yes 옵션이 필요합니다.")
-    restore_database(config["DATABASE_PATH"], backup_path)
-    click.echo("데이터베이스를 복원했습니다.")
 
 
 if __name__ == "__main__":
