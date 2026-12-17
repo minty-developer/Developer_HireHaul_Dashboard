@@ -221,6 +221,40 @@ def clean_text(value):
     return " ".join(text.split())
 
 
+# 목록 화면과 API 응답이 무거워지지 않게 요약은 이 길이까지만 저장한다.
+SUMMARY_MAX_LENGTH = 300
+
+
+def shorten(text, limit=SUMMARY_MAX_LENGTH):
+    """긴 글을 limit자 안에서 자르고 끝에 '…'를 붙인다. 가능하면 단어 중간에서 자르지 않는다."""
+
+    if len(text) <= limit:
+        return text
+
+    cut = text[:limit]
+    space = cut.rfind(" ")
+
+    if space > limit * 0.6:
+        cut = cut[:space]
+
+    return cut.rstrip() + "…"
+
+
+def split_summary(value):
+    """(요약, 본문)을 돌려준다.
+
+    Medium 등 일부 블로그는 RSS 요약 칸에 본문 전체를 넣는다. 그런 글은 앞부분만
+    요약으로 쓰고, 전체 글은 본문(content)으로 넘겨 검색과 상세 화면에 쓴다.
+    """
+
+    text = clean_text(value)
+
+    if len(text) <= SUMMARY_MAX_LENGTH:
+        return text, ""
+
+    return shorten(text), text
+
+
 def normalize_post(entry, blog_name):
 
     title = entry.get("title", "")
@@ -238,13 +272,16 @@ def normalize_post(entry, blog_name):
     entry_with_blog = dict(entry)
     entry_with_blog["_blog_name"] = blog_name
 
+    # 검색과 글 상세 화면에 쓰인다 (RSS 2.0의 description도 feedparser가 summary로 넘겨줌).
+    summary, content = split_summary(entry.get("summary"))
+
     return {
         "title": title,
         "link": link,
         "published": normalize_date(entry_with_blog),
         "blog": blog_name,
-        # 검색과 글 상세 화면에 쓰인다 (RSS 2.0의 description도 feedparser가 summary로 넘겨줌).
-        "summary": clean_text(entry.get("summary")),
+        "summary": summary,
+        "content": content,
         "author": clean_text(entry.get("author")),
     }
 

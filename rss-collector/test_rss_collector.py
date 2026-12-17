@@ -69,6 +69,33 @@ class TestRSSCollector(unittest.TestCase):
         self.assertEqual(result["summary"], "")
         self.assertEqual(result["author"], "")
 
+    def test_long_summary_is_shortened_and_kept_as_content(self):
+        body = "쿠버네티스 운영 가이드 " * 100
+        entry = {
+            "title": "테스트 게시글",
+            "link": "https://example.com/post",
+            "summary": f"<p>{body}</p>",
+        }
+
+        result = rss_collector.normalize_post(entry, "Test Blog")
+
+        self.assertLessEqual(len(result["summary"]), rss_collector.SUMMARY_MAX_LENGTH + 1)
+        self.assertTrue(result["summary"].endswith("…"))
+        self.assertTrue(result["summary"].startswith("쿠버네티스 운영 가이드"))
+        self.assertEqual(result["content"], body.strip())
+
+    def test_short_summary_has_no_content(self):
+        entry = {
+            "title": "테스트 게시글",
+            "link": "https://example.com/post",
+            "summary": "짧은 요약",
+        }
+
+        result = rss_collector.normalize_post(entry, "Test Blog")
+
+        self.assertEqual(result["summary"], "짧은 요약")
+        self.assertEqual(result["content"], "")
+
     def test_every_blog_has_company(self):
         blogs = rss_collector.load_blogs()
 

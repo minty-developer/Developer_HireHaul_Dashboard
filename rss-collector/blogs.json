@@ -49,6 +49,118 @@
     "enabled": true
   },
   {
+    "name": "카카오 기술 블로그",
+    "company": "카카오",
+    "rss_url": "https://tech.kakao.com/feed/",
+    "site_url": "https://tech.kakao.com",
+    "category": "개발 전반",
+    "enabled": true
+  },
+  {
+    "name": "카카오페이 기술 블로그",
+    "company": "카카오페이",
+    "rss_url": "https://tech.kakaopay.com/rss",
+    "site_url": "https://tech.kakaopay.com",
+    "category": "개발 전반",
+    "enabled": true
+  },
+  {
+    "name": "토스 기술 블로그",
+    "company": "토스",
+    "rss_url": "https://toss.tech/rss.xml",
+    "site_url": "https://toss.tech",
+    "category": "개발 전반",
+    "enabled": true
+  },
+  {
+    "name": "우아한형제들 기술 블로그",
+    "company": "우아한형제들",
+    "rss_url": "https://techblog.woowahan.com/feed/",
+    "site_url": "https://techblog.woowahan.com",
+    "category": "개발 전반",
+    "enabled": true
+  },
+  {
+    "name": "당근 테크 블로그",
+    "company": "당근",
+    "rss_url": "https://medium.com/feed/daangn",
+    "site_url": "https://medium.com/daangn",
+    "category": "개발 전반",
+    "enabled": true
+  },
+  {
+    "name": "LY Corporation Tech Blog",
+    "company": "LY Corporation",
+    "rss_url": "https://techblog.lycorp.co.jp/ko/feed/index.xml",
+    "site_url": "https://techblog.lycorp.co.jp/ko",
+    "category": "개발 전반",
+    "enabled": true
+  },
+  {
+    "name": "뱅크샐러드 기술 블로그",
+    "company": "뱅크샐러드",
+    "rss_url": "https://blog.banksalad.com/rss.xml",
+    "site_url": "https://blog.banksalad.com/tech",
+    "category": "개발 전반",
+    "enabled": true
+  },
+  {
+    "name": "여기어때 기술 블로그",
+    "company": "여기어때",
+    "rss_url": "https://techblog.gccompany.co.kr/feed",
+    "site_url": "https://techblog.gccompany.co.kr",
+    "category": "개발 전반",
+    "enabled": true
+  },
+  {
+    "name": "요기요 기술 블로그",
+    "company": "요기요",
+    "rss_url": "https://techblog.yogiyo.co.kr/feed",
+    "site_url": "https://techblog.yogiyo.co.kr",
+    "category": "개발 전반",
+    "enabled": true
+  },
+  {
+    "name": "무신사 테크",
+    "company": "무신사",
+    "rss_url": "https://medium.com/feed/musinsa-tech",
+    "site_url": "https://medium.com/musinsa-tech",
+    "category": "개발 전반",
+    "enabled": true
+  },
+  {
+    "name": "NHN Cloud Meetup",
+    "company": "NHN",
+    "rss_url": "https://meetup.nhncloud.com/rss",
+    "site_url": "https://meetup.nhncloud.com",
+    "category": "개발 전반",
+    "enabled": true
+  },
+  {
+    "name": "하이퍼커넥트 기술 블로그",
+    "company": "하이퍼커넥트",
+    "rss_url": "https://hyperconnect.github.io/feed.xml",
+    "site_url": "https://hyperconnect.github.io",
+    "category": "개발 전반",
+    "enabled": true
+  },
+  {
+    "name": "데브시스터즈 기술 블로그",
+    "company": "데브시스터즈",
+    "rss_url": "https://tech.devsisters.com/rss.xml",
+    "site_url": "https://tech.devsisters.com",
+    "category": "개발 전반",
+    "enabled": true
+  },
+  {
+    "name": "왓챠 기술 블로그",
+    "company": "왓챠",
+    "rss_url": "https://medium.com/feed/watcha",
+    "site_url": "https://medium.com/watcha",
+    "category": "개발 전반",
+    "enabled": true
+  },
+  {
     "name": "OpenAI News",
     "company": "OpenAI",
     "rss_url": "https://openai.com/news/engineering/rss.xml",
