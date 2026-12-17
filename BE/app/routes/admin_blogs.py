@@ -1,11 +1,9 @@
 from __future__ import annotations
 
-import sqlite3
-
 from fastapi import APIRouter, Response
 
-from ..db import connect, upsert_blog
-from ..deps import AdminOnly, DatabasePath
+from ..db import IntegrityError, connect, upsert_blog
+from ..deps import AdminOnly, DatabaseUrl
 from ..errors import ApiError
 from ..schemas import BlogCreateRequest, BlogUpdateRequest
 
@@ -13,8 +11,8 @@ router = APIRouter(prefix="/api/admin/blogs", tags=["admin"], dependencies=[Admi
 
 
 @router.get("", summary="전체 블로그 관리 목록")
-def list_admin_blogs(database_path: DatabasePath):
-    with connect(database_path) as db:
+def list_admin_blogs(database_url: DatabaseUrl):
+    with connect(database_url) as db:
         rows = db.execute(
             """
             SELECT b.*, COUNT(a.id) AS article_count
@@ -28,26 +26,26 @@ def list_admin_blogs(database_path: DatabasePath):
 
 
 @router.post("", status_code=201, summary="블로그 등록")
-def create_admin_blog(body: BlogCreateRequest, database_path: DatabasePath):
+def create_admin_blog(body: BlogCreateRequest, database_url: DatabaseUrl):
     values = body.model_dump()
     values["active"] = int(values["active"])
-    with connect(database_path) as db:
+    with connect(database_url) as db:
         existing = db.execute(
-            "SELECT id FROM blogs WHERE feed_url = ?", (values["feed_url"],)
+            "SELECT id FROM blogs WHERE feed_url = %s", (values["feed_url"],)
         ).fetchone()
     if existing:
         raise ApiError(409, "이미 등록된 피드 URL입니다.", ok_field=True)
     try:
-        blog_id = upsert_blog(database_path, values)
-    except sqlite3.IntegrityError:
+        blog_id = upsert_blog(database_url, values)
+    except IntegrityError:
         raise ApiError(409, "블로그를 저장할 수 없습니다.", ok_field=True) from None
-    with connect(database_path) as db:
-        row = db.execute("SELECT * FROM blogs WHERE id = ?", (blog_id,)).fetchone()
+    with connect(database_url) as db:
+        row = db.execute("SELECT * FROM blogs WHERE id = %s", (blog_id,)).fetchone()
     return {"blog": dict(row)}
 
 
 @router.patch("/{blog_id}", summary="블로그 수정·재활성화")
-def update_admin_blog(blog_id: int, body: BlogUpdateRequest, database_path: DatabasePath):
+def update_admin_blog(blog_id: int, body: BlogUpdateRequest, database_url: DatabaseUrl):
     values = {field: getattr(body, field) for field in body.model_fields_set}
     if not values:
         raise ApiError(400, "수정할 필드가 없습니다.", ok_field=True)
@@ -57,15 +55,15 @@ def update_admin_blog(blog_id: int, body: BlogUpdateRequest, database_path: Data
         values["active"] = int(values["active"])
 
     # 컬럼 이름은 Pydantic 모델에 정의된 필드로만 제한된다.
-    assignments = ", ".join(f"{field} = ?" for field in values)
+    assignments = ", ".join(f"{field} = %s" for field in values)
     try:
-        with connect(database_path) as db:
+        with connect(database_url) as db:
             cursor = db.execute(
-                f"UPDATE blogs SET {assignments}, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                f"UPDATE blogs SET {assignments}, updated_at = utc_now_text() WHERE id = %s",
                 [*values.values(), blog_id],
             )
-            row = db.execute("SELECT * FROM blogs WHERE id = ?", (blog_id,)).fetchone()
-    except sqlite3.IntegrityError:
+            row = db.execute("SELECT * FROM blogs WHERE id = %s", (blog_id,)).fetchone()
+    except IntegrityError:
         raise ApiError(409, "이미 등록된 피드 URL입니다.", ok_field=True) from None
     if cursor.rowcount == 0:
         raise ApiError(404, "블로그를 찾을 수 없습니다.", ok_field=True)
@@ -73,10 +71,10 @@ def update_admin_blog(blog_id: int, body: BlogUpdateRequest, database_path: Data
 
 
 @router.delete("/{blog_id}", status_code=204, summary="블로그 비활성화")
-def deactivate_admin_blog(blog_id: int, database_path: DatabasePath):
-    with connect(database_path) as db:
+def deactivate_admin_blog(blog_id: int, database_url: DatabaseUrl):
+    with connect(database_url) as db:
         cursor = db.execute(
-            "UPDATE blogs SET active = 0, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+            "UPDATE blogs SET active = 0, updated_at = utc_now_text() WHERE id = %s",
             (blog_id,),
         )
     if cursor.rowcount == 0:

@@ -3,7 +3,6 @@ from __future__ import annotations
 import os
 import time
 import uuid
-from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -22,8 +21,7 @@ NO_STORE_PREFIXES = ("/api/auth", "/api/admin", "/api/subscriptions")
 
 def create_app(test_config: dict | None = None) -> FastAPI:
     config = load_config(test_config)
-    Path(config["DATABASE_PATH"]).parent.mkdir(parents=True, exist_ok=True)
-    init_db(config["DATABASE_PATH"])
+    init_db(config["DATABASE_URL"])
     configure_logging(config)
     allowed_origins = cors_origins(config)
     logger.info("cors_configured", extra={"cors_origins": allowed_origins, "process_id": os.getpid()})

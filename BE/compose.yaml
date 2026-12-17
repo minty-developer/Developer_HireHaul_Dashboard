@@ -1,0 +1,46 @@
+# 로컬 개발·테스트용 PostgreSQL과 백엔드. 운영 DB는 Neon을 쓴다.
+#
+#   docker compose -f BE/compose.yaml up -d --build      # DB + 서버(http://localhost:5000)
+#   docker compose -f BE/compose.yaml run --rm backend python -m unittest discover -s tests
+#
+# backend는 BE 폴더를 그대로 마운트하므로 코드를 고치면 다시 빌드하지 않아도 된다.
+# (requirements가 바뀌었을 때만 --build)
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: techblog-postgres
+    environment:
+      POSTGRES_USER: techblog
+      POSTGRES_PASSWORD: techblog
+      POSTGRES_DB: techblog
+    ports:
+      - "5432:5432"
+    volumes:
+      - techblog-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U techblog"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  backend:
+    build:
+      context: ..
+      dockerfile: BE/Dockerfile
+      args:
+        REQUIREMENTS: requirements-dev.txt
+    environment:
+      DATABASE_URL: postgresql://techblog:techblog@postgres:5432/techblog
+      TEST_DATABASE_URL: postgresql://techblog:techblog@postgres:5432/techblog
+      CORS_ORIGINS: http://localhost:3000
+    ports:
+      - "${BACKEND_PORT:-5000}:5000"
+    volumes:
+      - ./:/app/BE
+      - ../rss-collector:/app/rss-collector:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  techblog-pgdata:

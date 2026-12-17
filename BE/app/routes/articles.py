@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Query
 
 from ..db import connect
-from ..deps import DatabasePath
+from ..deps import DatabaseUrl
 from ..errors import ApiError
 from ..schemas import ArticleDetailResponse, ArticleListResponse
 from ..search import ArticleQuery, search_articles
@@ -34,7 +34,7 @@ def _parse_date(value: str | None) -> str:
     ),
 )
 def list_articles(
-    database_path: DatabasePath,
+    database_url: DatabaseUrl,
     q: Annotated[str, Query(max_length=200, description="검색어")] = "",
     blog_id: Annotated[int | None, Query(ge=1)] = None,
     company: Annotated[str, Query(max_length=100, description="회사명 정확히 일치")] = "",
@@ -48,7 +48,7 @@ def list_articles(
     if start and end and start > end:
         raise ApiError(400, "from은 to보다 늦을 수 없습니다.", ok_field=True)
 
-    total, rows = search_articles(database_path, ArticleQuery(
+    total, rows = search_articles(database_url, ArticleQuery(
         q=q.strip(),
         blog_id=blog_id,
         company=company.strip(),
@@ -72,14 +72,14 @@ def list_articles(
     response_model=ArticleDetailResponse,
     summary="게시글 상세 조회",
 )
-def article_detail(article_id: int, database_path: DatabasePath):
-    with connect(database_path) as db:
+def article_detail(article_id: int, database_url: DatabaseUrl):
+    with connect(database_url) as db:
         row = db.execute(
             """
             SELECT a.*, b.name AS blog_name, b.company, b.site_url AS blog_site_url
             FROM articles a
             JOIN blogs b ON b.id = a.blog_id
-            WHERE a.id = ? AND b.active = 1
+            WHERE a.id = %s AND b.active = 1
             """,
             (article_id,),
         ).fetchone()

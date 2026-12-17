@@ -1,4 +1,3 @@
-import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -6,8 +5,8 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from app import create_app
-from app.db import connect, upsert_blog
-from tests.helpers import insert_articles
+from app.db import IntegrityError, connect, upsert_blog
+from tests.helpers import create_test_database, insert_articles
 
 
 class AppTest(unittest.TestCase):
@@ -16,7 +15,7 @@ class AppTest(unittest.TestCase):
         self.app = create_app({
             "TESTING": True,
             "APP_ENV": "testing",
-            "DATABASE_PATH": str(Path(self.temp.name) / "test.db"),
+            "DATABASE_URL": create_test_database(self),
             "ADMIN_API_KEY": "test-admin-key",
             "CORS_ORIGINS": "http://localhost:3000",
         })
@@ -57,11 +56,12 @@ class AppTest(unittest.TestCase):
         self.assertIn("/api/articles", response.json()["paths"])
 
     def test_database_schema_is_created(self):
-        with connect(self.app.state.config["DATABASE_PATH"]) as db:
+        with connect(self.app.state.config["DATABASE_URL"]) as db:
             tables = {
                 row["name"]
                 for row in db.execute(
-                    "SELECT name FROM sqlite_master WHERE type = 'table'"
+                    "SELECT table_name AS name FROM information_schema.tables"
+                    " WHERE table_schema = current_schema()"
                 ).fetchall()
             }
 
@@ -69,27 +69,27 @@ class AppTest(unittest.TestCase):
             {
                 "blogs", "articles", "users", "auth_tokens", "subscriptions",
                 "schema_migrations", "login_attempts",
-                "auth_action_tokens", "articles_fts",
+                "auth_action_tokens",
             }.issubset(tables)
         )
-        with connect(self.app.state.config["DATABASE_PATH"]) as db:
+        with connect(self.app.state.config["DATABASE_URL"]) as db:
             versions = [
                 row["version"]
                 for row in db.execute(
                     "SELECT version FROM schema_migrations ORDER BY version"
                 ).fetchall()
             ]
-        self.assertEqual(versions, [1, 2, 3, 5, 8])
+        self.assertEqual(versions, [1])
 
     def test_blog_upsert_and_article_unique_key(self):
-        database_path = self.app.state.config["DATABASE_PATH"]
-        blog_id = upsert_blog(database_path, {
+        database_url = self.app.state.config["DATABASE_URL"]
+        blog_id = upsert_blog(database_url, {
             "name": "Engineering Blog",
             "company": "Example",
             "feed_url": "https://example.com/feed.xml",
             "site_url": "https://example.com/tech",
         })
-        same_blog_id = upsert_blog(database_path, {
+        same_blog_id = upsert_blog(database_url, {
             "name": "Updated Engineering Blog",
             "company": "Example",
             "feed_url": "https://example.com/feed.xml",
@@ -104,12 +104,12 @@ class AppTest(unittest.TestCase):
         }
 
         self.assertEqual(blog_id, same_blog_id)
-        insert_articles(database_path, [article])
+        insert_articles(database_url, [article])
         # 같은 블로그의 같은 entry_key는 DB가 중복 저장을 막는다.
-        with self.assertRaises(sqlite3.IntegrityError):
-            insert_articles(database_path, [{**article, "title": "Duplicate"}])
+        with self.assertRaises(IntegrityError):
+            insert_articles(database_url, [{**article, "title": "Duplicate"}])
 
-        with connect(database_path) as db:
+        with connect(database_url) as db:
             blog = db.execute("SELECT * FROM blogs").fetchone()
             saved = db.execute("SELECT * FROM articles").fetchall()
 
@@ -118,14 +118,14 @@ class AppTest(unittest.TestCase):
         self.assertEqual(saved[0]["blog_id"], blog_id)
 
     def test_deleting_blog_deletes_its_articles(self):
-        database_path = self.app.state.config["DATABASE_PATH"]
-        blog_id = upsert_blog(database_path, {
+        database_url = self.app.state.config["DATABASE_URL"]
+        blog_id = upsert_blog(database_url, {
             "name": "Engineering Blog",
             "company": "Example",
             "feed_url": "https://example.com/feed.xml",
             "site_url": "https://example.com/tech",
         })
-        insert_articles(database_path, [{
+        insert_articles(database_url, [{
             "blog_id": blog_id,
             "entry_key": "article-1",
             "title": "Article",
@@ -133,11 +133,11 @@ class AppTest(unittest.TestCase):
             "fetched_at": "2026-10-06T12:00:00+09:00",
         }])
 
-        with connect(database_path) as db:
-            db.execute("DELETE FROM blogs WHERE id = ?", (blog_id,))
+        with connect(database_url) as db:
+            db.execute("DELETE FROM blogs WHERE id = %s", (blog_id,))
 
-        with connect(database_path) as db:
-            count = db.execute("SELECT COUNT(*) FROM articles").fetchone()[0]
+        with connect(database_url) as db:
+            count = db.execute("SELECT COUNT(*) AS n FROM articles").fetchone()["n"]
 
         self.assertEqual(count, 0)
 
@@ -145,7 +145,7 @@ class AppTest(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             create_app({
                 "APP_ENV": "production",
-                "DATABASE_PATH": str(Path(self.temp.name) / "production.db"),
+                "DATABASE_URL": create_test_database(self),
                 "SECRET_KEY": "change-me",
                 "ADMIN_API_KEY": "test-admin-key",
                 "CORS_ORIGINS": "https://example.com",
@@ -154,7 +154,7 @@ class AppTest(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             create_app({
                 "APP_ENV": "production",
-                "DATABASE_PATH": str(Path(self.temp.name) / "production.db"),
+                "DATABASE_URL": create_test_database(self),
                 "SECRET_KEY": "a-secure-production-secret",
                 "ADMIN_API_KEY": "",
                 "CORS_ORIGINS": "https://example.com",

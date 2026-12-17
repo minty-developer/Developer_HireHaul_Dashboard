@@ -23,11 +23,11 @@ def get_config(request: Request) -> dict:
 Config = Annotated[dict, Depends(get_config)]
 
 
-def get_database_path(config: Config) -> str:
-    return config["DATABASE_PATH"]
+def get_database_url(config: Config) -> str:
+    return config["DATABASE_URL"]
 
 
-DatabasePath = Annotated[str, Depends(get_database_path)]
+DatabaseUrl = Annotated[str, Depends(get_database_url)]
 
 
 def get_bearer_token(
@@ -41,10 +41,10 @@ def get_bearer_token(
 BearerToken = Annotated[str | None, Depends(get_bearer_token)]
 
 
-def get_current_user(token: BearerToken, database_path: DatabasePath) -> dict:
+def get_current_user(token: BearerToken, database_url: DatabaseUrl) -> dict:
     if token is None:
         raise ApiError(401, "인증 토큰이 필요합니다.")
-    user = get_user_for_token(database_path, token)
+    user = get_user_for_token(database_url, token)
     if user is None:
         raise ApiError(401, "유효하지 않거나 만료된 인증 토큰입니다.")
     return user
