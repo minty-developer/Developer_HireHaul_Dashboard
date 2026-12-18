@@ -1,5 +1,41 @@
 [
     {
+        "title": "Run Any Inference Engine in Its Own Container with a More Modular Dynamo",
+        "link": "https://developer.nvidia.com/blog/run-any-inference-engine-in-its-own-container-with-a-more-modular-dynamo/",
+        "published": "2026-12-18T17:00:00+00:00",
+        "blog": "NVIDIA Developer Blog",
+        "summary": "An optimization in vLLM, SGLang, or NVIDIA TensorRT-LLM can help the same GPUs generate more tokens per second. How much of that gain reaches users depends on...",
+        "content": "",
+        "author": "Alec Flowers"
+    },
+    {
+        "title": "Observing BGP during an RPKI outage",
+        "link": "https://blog.cloudflare.com/bgp-during-rpki-outage/",
+        "published": "2026-12-18T16:45:08+00:00",
+        "blog": "Cloudflare Blog",
+        "summary": "On November 18, 2026, the RIPE NCC published a renewed RPKI Trust Anchor certificate that caused an RPKI outage for some networks. Here we take a look at how this RPKI outage impacted BGP, and suggest mitigations for the future.",
+        "content": "",
+        "author": "Ties de Kock"
+    },
+    {
+        "title": "Adding custom CodeQL queries to Code Scanning",
+        "link": "https://blog.github.com/security/adding-custom-codeql-queries-to-code-scanning/",
+        "published": "2026-12-18T16:00:00+00:00",
+        "blog": "GitHub Engineering",
+        "summary": "Learn how to configure options in the advanced setup and add custom CodeQL queries. The post Adding custom CodeQL queries to Code Scanning appeared first on The GitHub Blog .",
+        "content": "",
+        "author": "Sylwia Budzynska"
+    },
+    {
+        "title": "페이퍼 제로 #2: 개발 없이 만드는 접수 화면",
+        "link": "https://toss.tech/article/paper-zero-2",
+        "published": "2026-12-18T09:22:00+00:00",
+        "blog": "토스 기술 블로그",
+        "summary": "고객이 종이에 손으로 써서 내던 접수를 앱으로 옮기려고, 노코드 도구 '고객접수메이커'를 만들며 내린 결정을 소개해요.",
+        "content": "",
+        "author": ""
+    },
+    {
         "title": "말로 설명하면 만들어지는 웹 서비스 — Proxmox 기반 AI-Infra 및 AI-Helper 구축기",
         "link": "https://techblog.yogiyo.co.kr/%EB%A7%90%EB%A1%9C-%EC%84%A4%EB%AA%85%ED%95%98%EB%A9%B4-%EB%A7%8C%EB%93%A4%EC%96%B4%EC%A7%80%EB%8A%94-%EC%9B%B9-%EC%84%9C%EB%B9%84%EC%8A%A4-proxmox-%EA%B8%B0%EB%B0%98-ai-infra-%EB%B0%8F-ai-helper-%EA%B5%AC%EC%B6%95%EA%B8%B0-22efb3131e95?source=rss----c1b33ccbbc42---4",
         "published": "2026-12-18T03:55:50+00:00",
@@ -23,6 +59,24 @@
         "published": "2026-12-18T00:00:00+00:00",
         "blog": "뱅크샐러드 기술 블로그",
         "summary": "-뱅크샐러드 제휴 금융사와 협업…고객에 우대금리 혜택 제공-연 기준 3524만 원 이자 절감…실질적인 부담 완화 뱅크샐러드가 대출 비교 서비스를 이용 고객에게 우대금리를 제공한다. 제휴 금융사와 협업을 통해 고객의 실질적인 이자 부담을 낮추는 데 기여하고 있다. 뱅크샐러드는 올해 12…",
+        "content": "",
+        "author": ""
+    },
+    {
+        "title": "Self evolving AI in practice: Six emerging enterprise patterns",
+        "link": "https://developers.googleblog.com/self-evolving-ai-in-practice-six-emerging-enterprise-patterns/",
+        "published": "2026-12-18T00:00:00+00:00",
+        "blog": "Google Developers Blog",
+        "summary": "This post examines recursive self-improving AI (RSI) architectural patterns across six enterprise domains, including agent harness evolution, system optimization, cybersecurity defenses, and content workflows. It details closed-loop evaluation architectures, safety gates, and engineering trade-offs…",
+        "content": "This post examines recursive self-improving AI (RSI) architectural patterns across six enterprise domains, including agent harness evolution, system optimization, cybersecurity defenses, and content workflows. It details closed-loop evaluation architectures, safety gates, and engineering trade-offs for deploying governed, self-evolving agents on the Gemini Agent Platform. Developers learn how to build bounded feedback loops that continuously optimize runtime prompts, code, and control logic without risking production stability.",
+        "author": ""
+    },
+    {
+        "title": "Go agentic across robotics domains with Gemini Helium and Google Antigravity",
+        "link": "https://developers.googleblog.com/go-agentic-across-robotics-domains-with-gemini-helium-and-google-antigravity/",
+        "published": "2026-12-18T00:00:00+00:00",
+        "blog": "Google Developers Blog",
+        "summary": "We expand Google Antigravity's robotics support across domains, from planning and control, simulation, hardware design and human-robot interaction to help developers build faster with Gemini Helium.",
         "content": "",
         "author": ""
     },
