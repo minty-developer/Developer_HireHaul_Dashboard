@@ -78,7 +78,7 @@
     "rss_url": "https://techblog.woowahan.com/feed/",
     "site_url": "https://techblog.woowahan.com",
     "category": "개발 전반",
-    "enabled": true
+    "enabled": false
   },
   {
     "name": "당근 테크 블로그",
