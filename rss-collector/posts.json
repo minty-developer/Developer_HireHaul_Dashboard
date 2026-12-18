@@ -1,5 +1,86 @@
 [
     {
+        "title": "How GitHub Copilot Fusion picks a model, and other questions from GitHub Copilot Day",
+        "link": "https://blog.github.com/ai-and-ml/how-github-copilot-fusion-picks-a-model-and-other-questions-from-github-copilot-day/",
+        "published": "2026-12-17T23:34:10+00:00",
+        "blog": "GitHub Engineering",
+        "summary": "Get answers to your top questions from GitHub Copilot Day, from how Copilot Fusion picks models to fine-tuning code reviews, building automations, and keeping AI costs predictable. The post How GitHub Copilot Fusion picks a model, and other questions from GitHub Copilot Day appeared first on The…",
+        "content": "Get answers to your top questions from GitHub Copilot Day, from how Copilot Fusion picks models to fine-tuning code reviews, building automations, and keeping AI costs predictable. The post How GitHub Copilot Fusion picks a model, and other questions from GitHub Copilot Day appeared first on The GitHub Blog .",
+        "author": "Cami Williams"
+    },
+    {
+        "title": "Fine-Tune NVIDIA Nemotron 3.5 Decision with PyTorch",
+        "link": "https://developer.nvidia.com/blog/fine-tune-nvidia-nemotron-3-5-decision-with-pytorch/",
+        "published": "2026-12-17T18:00:00+00:00",
+        "blog": "NVIDIA Developer Blog",
+        "summary": "Domain-specific workflows need decisions that reflect their own categories and criteria. Financial news, for example, can describe an earnings surprise, a...",
+        "content": "",
+        "author": "Lavinia Ghita"
+    },
+    {
+        "title": "Flexible Floating Point Precision and Analysis in CCCL",
+        "link": "https://developer.nvidia.com/blog/flexible-floating-point-precision-and-analysis-in-cccl/",
+        "published": "2026-12-17T17:39:15+00:00",
+        "blog": "NVIDIA Developer Blog",
+        "summary": "Choosing floating-point precision means balancing numerical accuracy and performance. But what if float isn’t precise enough, native double limits...",
+        "content": "",
+        "author": "Daniel Rodriguez"
+    },
+    {
+        "title": "Ground Agents in Business Context with NVIDIA Auto-Ontology",
+        "link": "https://developer.nvidia.com/blog/ground-agents-in-business-context-with-nvidia-auto-ontology/",
+        "published": "2026-12-17T17:00:00+00:00",
+        "blog": "NVIDIA Developer Blog",
+        "summary": "An analytics agent can combine data from finance, sales, and operations and still misjudge whether your business is on track to meet its goals. It needs the...",
+        "content": "",
+        "author": "Cameron Afzal"
+    },
+    {
+        "title": "Controlling and Tracing Durable Simulation Agents with OpenShell and NVIDIA NeMo Relay",
+        "link": "https://developer.nvidia.com/blog/controlling-and-tracing-durable-simulation-agents-with-nvidia-openshell-and-nvidia-nemo-relay/",
+        "published": "2026-12-17T16:00:00+00:00",
+        "blog": "NVIDIA Developer Blog",
+        "summary": "Physical AI and simulation agents can run for hours or days. Consider an agent building a simulated warehouse packing cell. It writes code to arrange equipment,...",
+        "content": "",
+        "author": "William Markito Oliveira"
+    },
+    {
+        "title": "Cut Diffusion Model Latency on RTX GPUs with Torch-TensorRT-RTX",
+        "link": "https://developer.nvidia.com/blog/cut-diffusion-model-latency-on-rtx-gpus-with-torch-tensorrt-rtx/",
+        "published": "2026-12-17T16:00:00+00:00",
+        "blog": "NVIDIA Developer Blog",
+        "summary": "Diffusion models power many generative visual AI applications, including text-to-image, image editing, and video restoration. When a diffusion workload runs on...",
+        "content": "",
+        "author": "Victor Stone"
+    },
+    {
+        "title": "페이퍼 제로 #1: 인터넷 은행에 종이 서류가 들어오면",
+        "link": "https://toss.tech/article/paper-zero-1",
+        "published": "2026-12-17T10:54:00+00:00",
+        "blog": "토스 기술 블로그",
+        "summary": "지점 없는 은행에 매일 도착하는 종이 서류를, 시스템이 받아 읽고 사람은 확인하게 바꿨어요.",
+        "content": "",
+        "author": ""
+    },
+    {
+        "title": "Beyond the chat window: Calling Gemini Enterprise agents with A2A",
+        "link": "https://developers.googleblog.com/beyond-the-chat-window-calling-gemini-enterprise-agents-with-a2a/",
+        "published": "2026-12-17T00:00:00+00:00",
+        "blog": "Google Developers Blog",
+        "summary": "Learn how to invoke custom ADK, A2A, Dialogflow, and Workflow Builder chat agents registered in Gemini Enterprise from external apps, custom portals, and multi-agent orchestrators without standing up a standalone A2A server. This guide covers the managed A2A 0.3.0 (HTTP+JSON) proxy architecture,…",
+        "content": "Learn how to invoke custom ADK, A2A, Dialogflow, and Workflow Builder chat agents registered in Gemini Enterprise from external apps, custom portals, and multi-agent orchestrators without standing up a standalone A2A server. This guide covers the managed A2A 0.3.0 (HTTP+JSON) proxy architecture, when to pick A2A versus streamAssist, least-privilege IAM, and runnable curl, Python, and ADK code.",
+        "author": ""
+    },
+    {
+        "title": "Run Gemma 4 faster on desktop with new LiteRT accelerators",
+        "link": "https://developers.googleblog.com/run-gemma-4-faster-on-desktop-with-new-litert-accelerators/",
+        "published": "2026-12-17T00:00:00+00:00",
+        "blog": "Google Developers Blog",
+        "summary": "LiteRT is expanding Gemma 4 acceleration on desktop across three vendor-native backends: NVIDIA TensorRT RTX, Apple Core AI, and OpenVINO™. Desktop-grade models are now available on Hugging Face and runnable with the Google AI Edge stack. Read on for hardware benchmarks and demos in the Antigravity…",
+        "content": "LiteRT is expanding Gemma 4 acceleration on desktop across three vendor-native backends: NVIDIA TensorRT RTX, Apple Core AI, and OpenVINO™. Desktop-grade models are now available on Hugging Face and runnable with the Google AI Edge stack. Read on for hardware benchmarks and demos in the Antigravity SDK, Foresight, and Eloquent.",
+        "author": ""
+    },
+    {
         "title": "중국에서도 열리는 브랜드 에셋 관리 시스템",
         "link": "https://techblog.musinsa.com/%EC%A4%91%EA%B5%AD%EC%97%90%EC%84%9C%EB%8F%84-%EC%97%B4%EB%A6%AC%EB%8A%94-%EB%B8%8C%EB%9E%9C%EB%93%9C-%EC%97%90%EC%85%8B-%EA%B4%80%EB%A6%AC-%EC%8B%9C%EC%8A%A4%ED%85%9C-d54e241a9318?source=rss----f107b03c406e---4",
         "published": "2026-12-16T22:01:01+00:00",
@@ -43,6 +124,15 @@
         "summary": "Turn a camera into an assistant that understands your workspace, give a robot a conversational interface, or build a video monitor that detects events and...",
         "author": "Aditya Sahu",
         "content": ""
+    },
+    {
+        "title": "지갑 속에 남는 행사, AI 에이전트와 만든 if(kakao)26 디지털카드",
+        "link": "https://tech.kakao.com/posts/856",
+        "published": "2026-12-16T15:00:00+00:00",
+        "blog": "카카오 기술 블로그",
+        "summary": "카카오 참가자 플랫폼에서 if(kakao)26 디지털카드의 기획·운영·QA를 맡았던 jay.now입니다. 지난해 if(kakao)25에서 디지털카드는 현장에서 한 장 발급받는 체크인 겸 입장권이었습니다. 올해 if(kakao)26에서는 이것이 입장권부터 세션 참석, 네트워킹, 경품 교환까지, 행사의 모든 참여가 카카오톡 지갑에 남는 경험으로 확장됐습니다. 디지털카드는 여러 조직이 함께 만든 결과물입니다. 카드 플랫폼과 기획 지원은 지갑서비스 스쿼드가 맡...",
+        "content": "",
+        "author": "jay.now"
     },
     {
         "title": "A year in milliseconds: 2026 Radar Year in Review",
