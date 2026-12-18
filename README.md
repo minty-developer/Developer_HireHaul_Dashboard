@@ -32,6 +32,12 @@
 
 RSS 수집(3번)과 알림 발송·Docker(4번)가 DB와 맞물리는 규칙은 [BE/README.md](BE/README.md)에 있습니다.
 
+## 글 자동 수집
+
+GitHub Actions(`.github/workflows/collect-posts.yml`)가 3시간마다 `rss-collector/main.py`를 실행합니다.
+새 글이 있으면 `rss-collector/posts.json`을 main에 커밋하고, Render가 다시 배포되면서 서버가 켜질 때 새 글을 DB에 넣습니다.
+바로 수집하려면 GitHub의 Actions 탭 → "Collect RSS posts" → "Run workflow"를 누르거나 `gh workflow run collect-posts.yml`을 실행합니다.
+
 ## 백엔드 실행
 
 ```powershell
