@@ -1,5 +1,32 @@
 [
     {
+        "title": "Introducing global rate limiting",
+        "link": "https://blog.cloudflare.com/global-rate-limiting/",
+        "published": "2026-12-21T14:00:00+00:00",
+        "blog": "Cloudflare Blog",
+        "summary": "Cloudflare's new global rate limiting protects origin servers from highly distributed attacks. Learn how we built a tiered, push-based replication system to synchronize counters across our edge network without sacrificing performance.",
+        "content": "",
+        "author": "Daniele Molteni"
+    },
+    {
+        "title": "페이퍼 제로 #3: 팩스로 온 서류도 종이 없이, 받는 순간부터 화면에서 처리까지",
+        "link": "https://toss.tech/article/paper-zero-3",
+        "published": "2026-12-21T08:48:00+00:00",
+        "blog": "토스 기술 블로그",
+        "summary": "사람이 팩스함을 열어 서류를 찾던 일을, 팩스가 도착하는 순간 업무 시스템에 등록되도록 바꾸기",
+        "content": "",
+        "author": ""
+    },
+    {
+        "title": "사람 손을 덜 타는 데이터 파이프라인",
+        "link": "https://toss.tech/article/dw-pipeline-automation",
+        "published": "2026-12-21T08:08:00+00:00",
+        "blog": "토스 기술 블로그",
+        "summary": "원천이 바뀌고 클러스터가 늘어도 Source yml, Sensor, Airflow 설정을 사람 손 없이 맞춰 두기까지",
+        "content": "",
+        "author": ""
+    },
+    {
         "title": "누구나 만들 수 있는 데이터 모니터링 시스템 구축기",
         "link": "https://medium.com/daangn/%EB%88%84%EA%B5%AC%EB%82%98-%EB%A7%8C%EB%93%A4-%EC%88%98-%EC%9E%88%EB%8A%94-%EB%8D%B0%EC%9D%B4%ED%84%B0-%EB%AA%A8%EB%8B%88%ED%84%B0%EB%A7%81-%EC%8B%9C%EC%8A%A4%ED%85%9C-%EA%B5%AC%EC%B6%95%EA%B8%B0-140fcdb302bc?source=rss----4505f82a2dbd---4",
         "published": "2026-12-21T02:34:11+00:00",
