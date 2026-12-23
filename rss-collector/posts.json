@@ -1,5 +1,14 @@
 [
     {
+        "title": "Introducing Autonomous WAF: The attack is in the pattern",
+        "link": "https://blog.cloudflare.com/autonomous-waf/",
+        "published": "2026-12-22T20:50:57+00:00",
+        "blog": "Cloudflare Blog",
+        "summary": "AI agents probe applications with requests that look harmless one at a time. Autonomous WAF watches how a zone's traffic behaves over minutes, spots attack campaigns and anomalies, and recommends a rule to stop them. It’s available in closed beta and will be an optional feature of Cloudflare WAF.",
+        "content": "",
+        "author": "Daniele Molteni"
+    },
+    {
         "title": "How we built UDP flood protection for Cloudflare Realtime",
         "link": "https://blog.cloudflare.com/dos-protection-stun-turn/",
         "published": "2026-12-22T18:28:16+00:00",
@@ -60,6 +69,15 @@
         "blog": "Google Developers Blog",
         "summary": "This technical deep dive explores serving GLM-5.3-Flash on Ironwood TPU using SGLang-TorchTPU. We details runtime kernel heuristics, targeted XLA fusions, and single-host prefill/decode topology choices that achieve up to 45k tok/s/chip—outperforming colocated setups by +15% to +62% throughput.",
         "content": "",
+        "author": ""
+    },
+    {
+        "title": "How Google Builds a Data Center Supply Chain AI Platform with ADK and MCP",
+        "link": "https://developers.googleblog.com/how-google-builds-a-data-center-supply-chain-ai-platform-with-adk-and-mcp/",
+        "published": "2026-12-22T00:00:00+00:00",
+        "blog": "Google Developers Blog",
+        "summary": "Reconciling 100+ data sources across Google's data center supply chain requires deterministic control and strict governance. This post walks through how we built a unified Agent Development Kit and Remote MCP platform over Spanner, BigQuery, and agent search in Gemini, serving both operations teams…",
+        "content": "Reconciling 100+ data sources across Google's data center supply chain requires deterministic control and strict governance. This post walks through how we built a unified Agent Development Kit and Remote MCP platform over Spanner, BigQuery, and agent search in Gemini, serving both operations teams and IDE coding agents through one entry boundary IAM guardrail and concept first semantic router.",
         "author": ""
     },
     {
