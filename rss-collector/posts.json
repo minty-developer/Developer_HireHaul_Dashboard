@@ -1,5 +1,14 @@
 [
     {
+        "title": "Beyond prefill-decode: scaling open-weight multimodal LLMs with TEPD disaggregation",
+        "link": "https://blog.cloudflare.com/tepd-disaggregation/",
+        "published": "2026-12-23T20:11:04+00:00",
+        "blog": "Cloudflare Blog",
+        "summary": "Standard prefill-decode disaggregation falls short for serving multimodal LLMs at scale. Here’s how we disaggregated the tokenizer and vision encoder to enable more efficient routing and greater throughput.",
+        "content": "",
+        "author": "Kevin Flansburg"
+    },
+    {
         "title": "요기요의 SRE 알림이, 요알이 개발기",
         "link": "https://techblog.yogiyo.co.kr/%EC%9A%94%EA%B8%B0%EC%9A%94%EC%9D%98-sre-%EC%95%8C%EB%A6%BC%EC%9D%B4-%EC%9A%94%EC%95%8C%EC%9D%B4-%EA%B0%9C%EB%B0%9C%EA%B8%B0-e313b5156c34?source=rss----c1b33ccbbc42---4",
         "published": "2026-12-23T07:34:33+00:00",
