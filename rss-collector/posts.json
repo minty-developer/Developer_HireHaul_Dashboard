@@ -1,5 +1,14 @@
 [
     {
+        "title": "Modernising speed.python.org",
+        "link": "https://blog.python.org/2026/12/spe-refresh/",
+        "published": "2026-12-27T00:00:00+00:00",
+        "blog": "Python Blog",
+        "summary": "What happened to the benchmark results on the Python Speed Center homepage?",
+        "content": "",
+        "author": "Stan Ulbrych"
+    },
+    {
         "title": "How We Monitor and Optimize 50,000 Spark Applications a Day",
         "link": "https://medium.com/daangn/how-we-monitor-and-optimize-50-000-spark-applications-a-day-8d8cce79f2e7?source=rss----4505f82a2dbd---4",
         "published": "2026-12-24T08:29:56+00:00",
