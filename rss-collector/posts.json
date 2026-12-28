@@ -1,5 +1,14 @@
 [
     {
+        "title": "페이퍼 제로 #6: 서류를 읽고 옮겨 적는 OCR",
+        "link": "https://toss.tech/article/paper-zero-6",
+        "published": "2026-12-28T05:32:00+00:00",
+        "blog": "토스 기술 블로그",
+        "summary": "담당자가 서류를 한 장씩 읽고 입력하던 값을 OCR이 미리 채워 주도록, 모델부터 운영 구조까지 직접 만든 과정을 소개해요.",
+        "content": "",
+        "author": ""
+    },
+    {
         "title": "여기어때의 ‘내일’을 만든 이틀! 세 번째 사내 해커톤 /여기톤:26 비하인드",
         "link": "https://techblog.gccompany.co.kr/%EC%97%AC%EA%B8%B0%EC%96%B4%EB%95%8C%EC%9D%98-%EB%82%B4%EC%9D%BC%EC%9D%84-%EB%A7%8C%EB%93%A0-%EC%9D%B4%ED%8B%80-%EC%84%B8-%EB%B2%88%EC%A7%B8-%EC%82%AC%EB%82%B4-%ED%95%B4%EC%BB%A4%ED%86%A4-%EC%97%AC%EA%B8%B0%ED%86%A4-26-%EB%B9%84%ED%95%98%EC%9D%B8%EB%93%9C-90d9e9c0a487?source=rss----18356045d353---4",
         "published": "2026-12-28T00:01:03+00:00",
